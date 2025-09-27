@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tenergy32Hub - WiFi Manager</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c47 50%, #5e8a5a 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 420px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/greenergy_logo.png') center/contain no-repeat;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .logo img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .header h1 {
+            margin: 0 0 5px 0;
+            font-size: 22px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 14px;
+            font-weight: 300;
+        }
+        .status {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 12px 20px;
+            margin: 0;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .menu {
+            padding: 0;
+        }
+        .menu-item {
+            display: block;
+            padding: 18px 25px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-bottom: 1px solid #ecf0f1;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(46, 204, 113, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        .menu-item:hover::before {
+            left: 100%;
+        }
+        .menu-item:hover {
+            background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+            color: #27ae60;
+            transform: translateX(5px);
+            box-shadow: inset 5px 0 0 #27ae60;
+        }
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        .menu-item .icon {
+            display: inline-block;
+            width: 24px;
+            text-align: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        .menu-item .title {
+            font-weight: 600;
+            font-size: 16px;
+            display: block;
+        }
+        .menu-item .desc {
+            color: #7f8c8d;
+            font-size: 12px;
+            margin-top: 2px;
+            display: block;
+        }
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            color: #7f8c8d;
+            font-size: 12px;
+            border-top: 1px solid #bdc3c7;
+        }
+        .footer .brand {
+            font-weight: 600;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+            border-top-color: #27ae60;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        .menu-item {
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+        .menu-item:nth-child(1) { animation-delay: 0.1s; }
+        .menu-item:nth-child(2) { animation-delay: 0.2s; }
+        .menu-item:nth-child(3) { animation-delay: 0.3s; }
+        .menu-item:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="/greenergy_logo.png" alt="Tenergy Logo" onerror="this.style.display='none'">
+                </div>
+                <h1 id="device-name"><span class="loading"></span>Loading...</h1>
+                <p>WiFi Configuration Portal</p>
+            </div>
+        </div>
+        
+        <div class="status" id="status">
+            Access Point Mode - Configure WiFi to connect
+        </div>
+
+        <div class="menu">
+            <a href="/ap_wifi.html" class="menu-item">
+                <span class="icon">📡</span>
+                <div>
+                    <span class="title">Configure WiFi</span>
+                    <span class="desc">Scan networks and connect to WiFi</span>
+                </div>
+            </a>
+            
+            <a href="/ap_info.html" class="menu-item">
+                <span class="icon">ℹ️</span>
+                <div>
+                    <span class="title">Device Information</span>
+                    <span class="desc">View device details and network status</span>
+                </div>
+            </a>
+            
+            <a href="/ap_reset.html" class="menu-item">
+                <span class="icon">🔄</span>
+                <div>
+                    <span class="title">Reset Settings</span>
+                    <span class="desc">Reset configuration and restart device</span>
+                </div>
+            </a>
+            
+            <a href="#" onclick="exitAP()" class="menu-item">
+                <span class="icon">🚀</span>
+                <div>
+                    <span class="title">Exit Configuration</span>
+                    <span class="desc">Return to normal mode (if WiFi configured)</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <div class="brand">Tenergy Innovation</div>
+            <div>© 2025 | Firmware: <span id="firmware-version">v1.0.0</span></div>
+            <div style="margin-top: 5px; font-size: 11px;">TEL: +66 89-140-7205</div>
+        </div>
+    </div>
+
+    <script>
+        function exitAP() {
+            if (confirm('Exit configuration mode and restart?')) {
+                fetch('/api/restart', { method: 'POST' })
+                    .then(() => {
+                        alert('Device restarting...');
+                    })
+                    .catch(err => {
+                        console.error('Exit failed:', err);
+                        alert('Exit failed. Please restart manually.');
+                    });
+            }
+        }
+
+        // Load device info and update UI
+        function loadDeviceInfo() {
+            fetch('/api/system')
+                .then(response => response.json())
+                .then(data => {
+                    // Update device name
+                    const deviceNameEl = document.getElementById('device-name');
+                    const deviceName = data.device_name || data.unit_name || 'Tenergy32Hub';
+                    deviceNameEl.textContent = deviceName;
+                    
+                    // Update firmware version
+                    if (data.firmware_version) {
+                        document.getElementById('firmware-version').textContent = data.firmware_version;
+                    }
+                    
+                    // Update status message
+                    const statusEl = document.getElementById('status');
+                    if (data.ap_ssid) {
+                        statusEl.textContent = `AP Mode: ${data.ap_ssid} (${data.ap_ip || '192.168.4.1'})`;
+                    }
+                })
+                .catch(err => {
+                    console.log('Could not load device info:', err);
+                    // Fallback to default name
+                    document.getElementById('device-name').textContent = 'Tenergy32Hub';
+                });
+        }
+
+        // Load info when page loads
+        document.addEventListener('DOMContentLoaded', loadDeviceInfo);
+    </script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Device Information - Tenergy32Hub</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c47 50%, #5e8a5a 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 420px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/greenergy_logo.png') center/contain no-repeat;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .logo img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .header h1 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 13px;
+            font-weight: 300;
+        }
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 3;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .section {
+            padding: 25px;
+        }
+        .info-card {
+            background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e6ed;
+            transition: all 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.1);
+        }
+        .info-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #27ae60;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-all;
+        }
+        .status-online {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .status-offline {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.3);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(149, 165, 166, 0.4);
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+            border-top-color: #27ae60;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            color: #7f8c8d;
+            font-size: 12px;
+            border-top: 1px solid #bdc3c7;
+        }
+        .footer .brand {
+            font-weight: 600;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        .info-card {
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+        .info-card:nth-child(1) { animation-delay: 0.1s; }
+        .info-card:nth-child(2) { animation-delay: 0.2s; }
+        .info-card:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to main menu">←</a>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="/greenergy_logo.png" alt="Tenergy Logo" onerror="this.style.display='none'">
+                </div>
+                <h1>Device Information</h1>
+                <p>System status and details</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="info-card">
+                <div class="info-title">
+                    📱 Device Details
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Device Name</span>
+                    <span class="info-value" id="device-name">
+                        <span class="loading"></span>Loading...
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Firmware</span>
+                    <span class="info-value" id="firmware-version">v1.0.0</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Hardware</span>
+                    <span class="info-value" id="hardware-model">ESP32 NodeMCU-32S</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">MAC Address</span>
+                    <span class="info-value" id="mac-address">--:--:--:--:--:--</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Uptime</span>
+                    <span class="info-value" id="uptime">00:00:00</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-title">
+                    📡 Network Status
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Mode</span>
+                    <span class="info-value status-online">Access Point</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">AP SSID</span>
+                    <span class="info-value" id="ap-ssid">esp32gateway-XXXXXX</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">AP IP</span>
+                    <span class="info-value" id="ap-ip">192.168.4.1</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">WiFi Status</span>
+                    <span class="info-value status-offline" id="wifi-status">Not Connected</span>
+                </div>
+                <div class="info-row" id="wifi-info" style="display: none;">
+                    <span class="info-label">WiFi IP</span>
+                    <span class="info-value" id="wifi-ip">---.---.---.---</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-title">
+                    ⚡ System Resources
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Free Heap</span>
+                    <span class="info-value" id="free-heap">--- KB</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Flash Size</span>
+                    <span class="info-value" id="flash-size">--- MB</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">CPU Frequency</span>
+                    <span class="info-value" id="cpu-freq">--- MHz</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Temperature</span>
+                    <span class="info-value" id="temperature">-- °C</span>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="refreshInfo()" style="flex: 1;">
+                    🔄 Refresh
+                </button>
+                <a href="/" class="btn btn-secondary" style="flex: 0 0 auto;">
+                    ← Back
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="brand">Tenergy Innovation</div>
+            <div>© 2025 | Device Information Portal</div>
+        </div>
+    </div>
+
+    <script>
+        function loadDeviceInfo() {
+            fetch('/api/system')
+                .then(response => response.json())
+                .then(data => {
+                    // Update device details
+                    if (data.device_name || data.unit_name) {
+                        document.getElementById('device-name').textContent = data.device_name || data.unit_name;
+                    } else {
+                        document.getElementById('device-name').textContent = 'Tenergy32Hub';
+                    }
+                    
+                    if (data.firmware_version) {
+                        document.getElementById('firmware-version').textContent = data.firmware_version;
+                    }
+                    
+                    if (data.mac_address) {
+                        document.getElementById('mac-address').textContent = data.mac_address;
+                    }
+                    
+                    if (data.uptime) {
+                        document.getElementById('uptime').textContent = formatUptime(data.uptime);
+                    }
+                    
+                    // Update network info
+                    if (data.ap_ssid) {
+                        document.getElementById('ap-ssid').textContent = data.ap_ssid;
+                    }
+                    
+                    if (data.ap_ip) {
+                        document.getElementById('ap-ip').textContent = data.ap_ip;
+                    }
+                    
+                    // Update WiFi status
+                    const wifiStatusEl = document.getElementById('wifi-status');
+                    const wifiInfoEl = document.getElementById('wifi-info');
+                    if (data.wifi_connected) {
+                        wifiStatusEl.textContent = 'Connected';
+                        wifiStatusEl.className = 'info-value status-online';
+                        if (data.wifi_ip) {
+                            document.getElementById('wifi-ip').textContent = data.wifi_ip;
+                            wifiInfoEl.style.display = 'flex';
+                        }
+                    } else {
+                        wifiStatusEl.textContent = 'Not Connected';
+                        wifiStatusEl.className = 'info-value status-offline';
+                        wifiInfoEl.style.display = 'none';
+                    }
+                    
+                    // Update system resources
+                    if (data.free_heap) {
+                        document.getElementById('free-heap').textContent = Math.round(data.free_heap / 1024) + ' KB';
+                    }
+                    
+                    if (data.flash_size) {
+                        document.getElementById('flash-size').textContent = Math.round(data.flash_size / 1024 / 1024) + ' MB';
+                    }
+                    
+                    if (data.cpu_frequency) {
+                        document.getElementById('cpu-freq').textContent = data.cpu_frequency + ' MHz';
+                    }
+                    
+                    if (data.temperature) {
+                        document.getElementById('temperature').textContent = data.temperature + ' °C';
+                    }
+                })
+                .catch(err => {
+                    console.log('Could not load device info:', err);
+                    // Set fallback values
+                    document.getElementById('device-name').textContent = 'Tenergy32Hub';
+                });
+        }
+
+        function formatUptime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function refreshInfo() {
+            // Show loading state
+            document.getElementById('device-name').innerHTML = '<span class="loading"></span>Refreshing...';
+            loadDeviceInfo();
+        }
+
+        // Load info when page loads
+        document.addEventListener('DOMContentLoaded', loadDeviceInfo);
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadDeviceInfo, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tenergy32Hub - Configure WiFi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c5aa0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.2);
+            transition: background-color 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .content {
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section h3 {
+            color: #2c5aa0;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .network-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        .network {
+            background: white;
+            padding: 12px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            border-left: 3px solid #2c5aa0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .network:hover {
+            background: #e8f4f8;
+            transform: translateX(3px);
+        }
+        .network.selected {
+            background: #e8f4f8;
+            border-left-color: #1a4180;
+        }
+        .network-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .network-signal {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        .signal-strong { color: #27ae60; }
+        .signal-medium { color: #f39c12; }
+        .signal-weak { color: #e74c3c; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 14px;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+        .connect-button {
+            background: #2c5aa0;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .connect-button:hover {
+            background: #1a4180;
+        }
+        .connect-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2c5aa0;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .result {
+            display: none;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Configure WiFi</h1>
+            <a href="/ap_index.html" class="back-btn">← Back</a>
+        </div>
+        
+        <div class="content">
+            <form id="wifiForm">
+                <div class="section">
+                    <h3>📡 Available Networks</h3>
+                    <div class="network-list" id="networkList">
+                        <div style="text-align: center; padding: 20px; color: #666;">
+                            Scanning for networks...
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ssid">Select Network:</label>
+                        <select name="ssid" id="ssid">
+                            <option value="">-- Select Network --</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>⚙️ Manual Configuration</h3>
+                    <div class="form-group">
+                        <label for="ssid_custom">Network Name (SSID):</label>
+                        <input type="text" name="ssid_custom" id="ssid_custom" placeholder="Enter WiFi network name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password: *</label>
+                        <input type="password" name="password" id="password" placeholder="Enter WiFi password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="connect-button" id="connectBtn">
+                    💾 Save & Connect
+                </button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Connecting...</p>
+                </div>
+                
+                <div class="result" id="result"></div>
+            </form>
+            
+            <div class="info-box">
+                <strong>Instructions:</strong>
+                • Select a network from the list or enter manually<br>
+                • After successful connection, device will restart automatically<br>
+                • Access dashboard via the new IP address
+            </div>
+        </div>
+    </div>
+    
+    <script src="/ap_wifi.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNetworks();
+
+            // Clear manual input when selecting from dropdown
+            document.getElementById('ssid').addEventListener('change', function() {
+                if (this.value) {
+                    document.getElementById('ssid_custom').value = '';
+                }
+            });
+
+            // Clear dropdown when typing manual input
+            document.getElementById('ssid_custom').addEventListener('input', function() {
+                if (this.value) {
+                    document.getElementById('ssid').value = '';
+                }
+            });
+
+            // Handle form submission
+            document.getElementById('wifiForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const ssid = document.getElementById('ssid').value || document.getElementById('ssid_custom').value;
+                const password = document.getElementById('password').value;
+
+                if (!ssid || !password) {
+                    showResult(false, 'Please select network and enter password');
+                    return;
+                }
+
+                // Show loading
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('result').style.display = 'none';
+
+                // Use apWifi.save from ap_wifi.js
+                if (window.apWifi && typeof window.apWifi.save === 'function') {
+                    window.apWifi.save(ssid, password)
+                        .then(res => {
+                            console.log('Save result:', res);
+                            showResult(true, res.message || 'Connected successfully, switching to Normal Mode...');
+                        })
+                        .catch(err => {
+                            console.error('Save error:', err);
+                            showResult(false, (err && err.message) || 'Connection failed');
+                        })
+                        .finally(() => {
+                            document.getElementById('loading').style.display = 'none';
+                            document.getElementById('connectBtn').disabled = false;
+                        });
+                } else {
+                    // Fallback: traditional form submission
+                    showResult(false, 'JavaScript helper not available');
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('connectBtn').disabled = false;
+                }
+            });
+        });
+
+        function loadNetworks() {
+            const maxAttempts = 5;
+            let attempt = 0;
+
+            function doScan() {
+                attempt++;
+                console.log('Loading networks, attempt:', attempt);
+                
+                // Try both /api/wifi/scan (new) and /scan (legacy)
+                const scanUrl = window.apWifi && typeof window.apWifi.scan === 'function' ? null : '/scan';
+                
+                const scanPromise = window.apWifi && typeof window.apWifi.scan === 'function' 
+                    ? window.apWifi.scan()
+                    : fetch('/scan').then(r => r.json());
+
+                scanPromise
+                    .then(data => {
+                        const networks = data.networks || data; // Handle both response formats
+                        console.log('Networks received:', networks);
+                        
+                        if (!networks || networks.length === 0) {
+                            if (attempt < maxAttempts) {
+                                console.log('No networks, retrying in 1s...');
+                                setTimeout(doScan, 1000);
+                                return;
+                            }
+                            console.log('No networks after all attempts, using fallback');
+                            loadFallbackNetworks();
+                            return;
+                        }
+
+                        displayNetworks(networks);
+                    })
+                    .catch(error => {
+                        console.error('Error loading networks:', error);
+                        if (attempt < maxAttempts) {
+                            console.log('Error occurred, retrying in 1s...');
+                            setTimeout(doScan, 1000);
+                        } else {
+                            console.log('Max attempts reached, using fallback networks');
+                            loadFallbackNetworks();
+                        }
+                    });
+            }
+
+            doScan();
+        }
+
+        function displayNetworks(networks) {
+            const networkList = document.getElementById('networkList');
+            const ssidSelect = document.getElementById('ssid');
+            
+            // Clear previous data
+            networkList.innerHTML = '';
+            ssidSelect.innerHTML = '<option value="">-- Select Network --</option>';
+
+            networks.forEach(network => {
+                // Add to list
+                const networkDiv = document.createElement('div');
+                networkDiv.className = 'network';
+                networkDiv.onclick = () => selectNetwork(network.ssid);
+
+                const signalClass = network.rssi > -50 ? 'signal-strong' : 
+                                   network.rssi > -70 ? 'signal-medium' : 'signal-weak';
+                const signalIcon = network.rssi > -50 ? '📶📶📶' : 
+                                  network.rssi > -70 ? '📶📶' : '📶';
+
+                networkDiv.innerHTML = `
+                    <div class="network-name">${signalIcon} ${network.ssid}</div>
+                    <div class="network-signal ${signalClass}">${network.rssi} dBm</div>
+                `;
+
+                networkList.appendChild(networkDiv);
+
+                // Add to dropdown
+                const option = document.createElement('option');
+                option.value = network.ssid;
+                option.textContent = `${network.ssid} (${network.rssi} dBm)`;
+                ssidSelect.appendChild(option);
+            });
+        }
+
+        function loadFallbackNetworks() {
+            const networks = [
+                { ssid: 'TENERGYINNOVATION', rssi: -45 },
+                { ssid: 'HOME_WIFI', rssi: -62 },
+                { ssid: 'Office_Network', rssi: -78 }
+            ];
+            
+            displayNetworks(networks);
+        }
+
+        function selectNetwork(ssid) {
+            document.getElementById('ssid').value = ssid;
+            document.getElementById('ssid_custom').value = '';
+            
+            // Highlight selected network
+            document.querySelectorAll('.network').forEach(net => {
+                net.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+        }
+
+        function showResult(success, message) {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.className = 'result ' + (success ? 'success' : 'error');
+            result.textContent = message;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tenergy32Hub - Reset Settings</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c5aa0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.2);
+            transition: background-color 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .content {
+            padding: 20px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .warning-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .reset-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        .reset-section h3 {
+            color: #2c5aa0;
+            margin: 0 0 10px 0;
+            font-size: 16px;
+        }
+        .reset-section p {
+            color: #666;
+            margin: 0 0 15px 0;
+            line-height: 1.4;
+        }
+        .reset-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .reset-btn.soft {
+            background: #17a2b8;
+            color: white;
+        }
+        .reset-btn.soft:hover {
+            background: #138496;
+        }
+        .reset-btn.wifi {
+            background: #ffc107;
+            color: #212529;
+        }
+        .reset-btn.wifi:hover {
+            background: #e0a800;
+        }
+        .reset-btn.factory {
+            background: #dc3545;
+            color: white;
+        }
+        .reset-btn.factory:hover {
+            background: #c82333;
+        }
+        .confirmation {
+            display: none;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .confirm-buttons {
+            margin-top: 15px;
+        }
+        .confirm-buttons button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0 5px;
+        }
+        .confirm-yes {
+            background: #dc3545;
+            color: white;
+        }
+        .confirm-no {
+            background: #6c757d;
+            color: white;
+        }
+        .status {
+            display: none;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Reset Settings</h1>
+            <a href="/ap_index.html" class="back-btn">← Back</a>
+        </div>
+        
+        <div class="content">
+            <div class="warning-box">
+                <strong>⚠️ Warning</strong>
+                Reset operations will modify device settings and may require reconfiguration. 
+                Please read each option carefully before proceeding.
+            </div>
+
+            <div class="reset-section">
+                <h3>🔄 Soft Restart</h3>
+                <p>Restart the device without losing any settings. This is safe and will preserve all configurations.</p>
+                <button class="reset-btn soft" onclick="performReset('restart')">Restart Device</button>
+            </div>
+
+            <div class="reset-section">
+                <h3>📡 Clear WiFi Settings</h3>
+                <p>Remove saved WiFi credentials and return to AP mode. Other settings will be preserved.</p>
+                <button class="reset-btn wifi" onclick="performReset('wifi')">Clear WiFi Settings</button>
+            </div>
+
+            <div class="reset-section">
+                <h3>🏭 Factory Reset</h3>
+                <p>Reset all settings to factory defaults. This will erase WiFi credentials, MQTT settings, node configurations, and all other customizations.</p>
+                <button class="reset-btn factory" onclick="performReset('factory')">Factory Reset</button>
+            </div>
+
+            <div class="confirmation" id="confirmation">
+                <div id="confirm-message"></div>
+                <div class="confirm-buttons">
+                    <button class="confirm-yes" onclick="confirmReset()">Yes, Proceed</button>
+                    <button class="confirm-no" onclick="cancelReset()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="status" id="status"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentResetType = null;
+
+        function performReset(type) {
+            currentResetType = type;
+            
+            let message = '';
+            switch(type) {
+                case 'restart':
+                    message = 'Are you sure you want to restart the device? This will not affect any settings.';
+                    break;
+                case 'wifi':
+                    message = 'Are you sure you want to clear WiFi settings? The device will return to AP mode and you will need to reconfigure WiFi connection.';
+                    break;
+                case 'factory':
+                    message = 'Are you sure you want to perform a factory reset? This will erase ALL settings including WiFi, MQTT, nodes, and system configurations. This action cannot be undone.';
+                    break;
+            }
+            
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirmation').style.display = 'block';
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function confirmReset() {
+            document.getElementById('confirmation').style.display = 'none';
+            
+            let endpoint = '';
+            let message = '';
+            
+            switch(currentResetType) {
+                case 'restart':
+                    endpoint = '/api/restart';
+                    message = 'Restarting device...';
+                    break;
+                case 'wifi':
+                    endpoint = '/api/wifi/clear';
+                    message = 'Clearing WiFi settings...';
+                    break;
+                case 'factory':
+                    endpoint = '/api/factory_reset';
+                    message = 'Performing factory reset...';
+                    break;
+            }
+            
+            showStatus('success', message);
+            
+            fetch(endpoint, { method: 'POST' })
+                .then(response => {
+                    if (response.ok) {
+                        if (currentResetType === 'restart') {
+                            showStatus('success', 'Device is restarting. Page will refresh automatically.');
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 5000);
+                        } else if (currentResetType === 'wifi') {
+                            showStatus('success', 'WiFi settings cleared. Device will restart in AP mode.');
+                            setTimeout(() => {
+                                window.location.href = '/ap_index.html';
+                            }, 3000);
+                        } else if (currentResetType === 'factory') {
+                            showStatus('success', 'Factory reset completed. Device will restart with default settings.');
+                            setTimeout(() => {
+                                window.location.href = '/ap_index.html';
+                            }, 5000);
+                        }
+                    } else {
+                        throw new Error('Reset request failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Reset error:', error);
+                    showStatus('error', 'Reset operation failed. Please try again or restart manually.');
+                });
+        }
+
+        function cancelReset() {
+            document.getElementById('confirmation').style.display = 'none';
+            currentResetType = null;
+        }
+
+        function showStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = 'status ' + type;
+            status.textContent = message;
+            status.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

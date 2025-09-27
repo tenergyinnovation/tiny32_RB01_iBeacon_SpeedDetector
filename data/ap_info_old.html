@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tenergy32Hub - Device Info</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c5aa0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.2);
+            transition: background-color 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .content {
+            padding: 20px;
+        }
+        .info-section {
+            margin-bottom: 25px;
+        }
+        .info-section h3 {
+            color: #2c5aa0;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #2c3e50;
+            flex: 0 0 40%;
+        }
+        .info-value {
+            color: #666;
+            text-align: right;
+            flex: 1;
+            word-break: break-all;
+        }
+        .status-online {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .status-offline {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .refresh-btn {
+            background: #2c5aa0;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .refresh-btn:hover {
+            background: #1a4180;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Device Information</h1>
+            <a href="/ap_index.html" class="back-btn">← Back</a>
+        </div>
+        
+        <div class="content">
+            <div class="info-section">
+                <h3>📱 Device Details</h3>
+                <div class="info-item">
+                    <span class="info-label">Device Name:</span>
+                    <span class="info-value" id="device-name">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Firmware Version:</span>
+                    <span class="info-value" id="firmware-version">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">MAC Address:</span>
+                    <span class="info-value" id="mac-address">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Chip Model:</span>
+                    <span class="info-value" id="chip-model">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Free Heap:</span>
+                    <span class="info-value" id="free-heap">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Uptime:</span>
+                    <span class="info-value" id="uptime">Loading...</span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>📡 Network Status</h3>
+                <div class="info-item">
+                    <span class="info-label">Mode:</span>
+                    <span class="info-value" id="wifi-mode">Access Point</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">AP SSID:</span>
+                    <span class="info-value" id="ap-ssid">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">AP IP:</span>
+                    <span class="info-value" id="ap-ip">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Connected Clients:</span>
+                    <span class="info-value" id="client-count">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">STA Status:</span>
+                    <span class="info-value status-offline" id="sta-status">Not Connected</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">STA IP:</span>
+                    <span class="info-value" id="sta-ip">Not Available</span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>🔧 System Status</h3>
+                <div class="info-item">
+                    <span class="info-label">MQTT Status:</span>
+                    <span class="info-value" id="mqtt-status">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">LoRa Status:</span>
+                    <span class="info-value" id="lora-status">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">SPIFFS Used:</span>
+                    <span class="info-value" id="spiffs-usage">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Last Reset:</span>
+                    <span class="info-value" id="reset-reason">Loading...</span>
+                </div>
+            </div>
+
+            <button class="refresh-btn" onclick="refreshInfo()">🔄 Refresh Information</button>
+        </div>
+    </div>
+
+    <script>
+        function loadDeviceInfo() {
+            // Load system information
+            fetch('/api/system')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('device-name').textContent = data.device_name || 'Tenergy32Hub';
+                    document.getElementById('firmware-version').textContent = data.firmware_version || 'Unknown';
+                    document.getElementById('mac-address').textContent = data.mac_address || 'Unknown';
+                    document.getElementById('chip-model').textContent = data.chip_model || 'ESP32';
+                    document.getElementById('free-heap').textContent = (data.free_heap || 0) + ' bytes';
+                    document.getElementById('uptime').textContent = formatUptime(data.uptime || 0);
+                    document.getElementById('reset-reason').textContent = data.reset_reason || 'Unknown';
+                    
+                    // Network info
+                    document.getElementById('ap-ssid').textContent = data.ap_ssid || 'Unknown';
+                    document.getElementById('ap-ip').textContent = data.ap_ip || 'Unknown';
+                    document.getElementById('client-count').textContent = data.client_count || '0';
+                    
+                    if (data.sta_connected) {
+                        document.getElementById('sta-status').textContent = 'Connected';
+                        document.getElementById('sta-status').className = 'info-value status-online';
+                        document.getElementById('sta-ip').textContent = data.sta_ip || 'Unknown';
+                        document.getElementById('wifi-mode').textContent = 'Station + AP';
+                    }
+                    
+                    // System status
+                    document.getElementById('mqtt-status').textContent = data.mqtt_connected ? 'Connected' : 'Disconnected';
+                    document.getElementById('lora-status').textContent = data.lora_enabled ? 'Enabled' : 'Disabled';
+                    document.getElementById('spiffs-usage').textContent = data.spiffs_used + ' / ' + data.spiffs_total + ' bytes';
+                })
+                .catch(error => {
+                    console.error('Error loading system info:', error);
+                    setLoadingError();
+                });
+        }
+
+        function setLoadingError() {
+            const elements = ['device-name', 'firmware-version', 'mac-address', 'chip-model', 
+                            'free-heap', 'uptime', 'ap-ssid', 'ap-ip', 'client-count', 
+                            'mqtt-status', 'lora-status', 'spiffs-usage', 'reset-reason'];
+            
+            elements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element && element.textContent === 'Loading...') {
+                    element.textContent = 'Error';
+                }
+            });
+        }
+
+        function formatUptime(seconds) {
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            
+            if (days > 0) {
+                return `${days}d ${hours}h ${minutes}m`;
+            } else if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            } else {
+                return `${minutes}m`;
+            }
+        }
+
+        function refreshInfo() {
+            // Reset all values to loading
+            const elements = ['device-name', 'firmware-version', 'mac-address', 'chip-model', 
+                            'free-heap', 'uptime', 'ap-ssid', 'ap-ip', 'client-count', 
+                            'mqtt-status', 'lora-status', 'spiffs-usage', 'reset-reason'];
+            
+            elements.forEach(id => {
+                document.getElementById(id).textContent = 'Loading...';
+            });
+            
+            document.getElementById('sta-status').textContent = 'Loading...';
+            document.getElementById('sta-status').className = 'info-value';
+            document.getElementById('sta-ip').textContent = 'Loading...';
+            
+            // Reload info
+            loadDeviceInfo();
+        }
+
+        // Load info when page loads
+        document.addEventListener('DOMContentLoaded', loadDeviceInfo);
+    </script>
+</body>
+</html>

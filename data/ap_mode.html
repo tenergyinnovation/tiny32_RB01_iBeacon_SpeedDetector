@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Tenergy32Hub Gateway - WiFi Setup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Kanit', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .container {
+      max-width: 500px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.8s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .logo img {
+      width: 180px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease;
+    }
+    
+    .logo img:hover {
+      transform: scale(1.05);
+    }
+    
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 1.8em;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 30px;
+      font-size: 1.1em;
+    }
+    
+    .section {
+      margin-bottom: 25px;
+    }
+    
+    .section h3 {
+      color: #34495e;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+      font-size: 1.2em;
+    }
+    
+    .network-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+    
+    .network {
+      background: white;
+      padding: 12px 15px;
+      margin: 5px;
+      border-radius: 6px;
+      border-left: 4px solid #3498db;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .network:hover {
+      background: #e8f4f8;
+      transform: translateX(5px);
+    }
+    
+    .network-name {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    
+    .network-signal {
+      font-size: 0.9em;
+      color: #7f8c8d;
+    }
+    
+    .signal-strong { color: #27ae60; }
+    .signal-medium { color: #f39c12; }
+    .signal-weak { color: #e74c3c; }
+    
+    label {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      display: block;
+      font-size: 14px;
+    }
+    
+    select, input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    
+    select:focus, input:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    select {
+      cursor: pointer;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .connect-button {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .connect-button:hover {
+      background: linear-gradient(135deg, #2980b9, #1f4e79);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+    
+    .connect-button:active {
+      transform: translateY(0);
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #ecf0f1;
+      color: #7f8c8d;
+      font-size: 0.9em;
+    }
+    
+    .footer a {
+      color: #3498db;
+      text-decoration: none;
+    }
+    
+    .footer a:hover {
+      text-decoration: underline;
+    }
+    
+    .info-box {
+      background: rgba(241, 196, 15, 0.1);
+      border-left: 4px solid #f1c40f;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+    }
+    
+    .info-box p {
+      margin: 5px 0;
+      color: #7f8c8d;
+      font-size: 0.9em;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @media (max-width: 600px) {
+      .container {
+        margin: 10px;
+        padding: 25px;
+      }
+      
+      h1 {
+        font-size: 1.5em;
+      }
+      
+      .logo img {
+        width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="/greenergy_logo.png" alt="Greenergy Logo">
+    </div>
+    
+    <h1>🌐 WiFi Configuration</h1>
+    <p class="subtitle">การตั้งค่าเครือข่าย WiFi สำหรับ Gateway</p>
+    
+    <form id="wifiForm" method="POST" action="/connect">
+      <div class="section">
+        <h3>📡 เครือข่ายที่พบ - Available Networks</h3>
+        <div class="network-list" id="networkList">
+          <!-- Networks will be populated here -->
+        </div>
+        
+        <div class="form-group">
+          <label for="ssid">เลือกเครือข่าย - Select Network:</label>
+          <select name="ssid" id="ssid">
+            <option value="">-- เลือกเครือข่าย --</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="section">
+        <h3>⚙️ การตั้งค่าด้วยตนเอง - Manual Configuration</h3>
+        <div class="form-group">
+          <label for="ssid_custom">ชื่อเครือข่าย (SSID):</label>
+          <input type="text" name="ssid_custom" id="ssid_custom" placeholder="ใส่ชื่อเครือข่าย WiFi">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">รหัสผ่าน - Password: *</label>
+          <input type="password" name="password" id="password" placeholder="ใส่รหัสผ่าน WiFi" required>
+        </div>
+      </div>
+      
+      <button type="submit" class="connect-button">
+        💾 บันทึกและเชื่อมต่อ - Save & Connect
+      </button>
+      
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>กำลังเชื่อมต่อ...</p>
+      </div>
+    </form>
+    
+    <div class="info-box">
+      <p>📌 <strong>คำแนะนำ:</strong></p>
+      <p>• เลือกเครือข่ายจากรายการหรือใส่ชื่อเครือข่ายเอง</p>
+      <p>• หลังจากเชื่อมต่อสำเร็จ ระบบจะรีสตาร์ทอัตโนมัติ</p>
+      <p>• สามารถเข้าใช้งาน Dashboard ผ่าน IP Address ใหม่</p>
+    </div>
+    
+    <div class="footer">
+      <p>© 2025 <a href="http://www.tenergyinnovation.co.th" target="_blank">Tenergy Innovation Co., Ltd.</a></p>
+      <p>TEL: +66 89-140-7205 | Email: info@tenergyinnovation.co.th</p>
+    </div>
+  </div>
+  
+  <script src="/ap_wifi.js"></script>
+  <script>
+    // JavaScript สำหรับ AP Mode (ใช้ ap_wifi.js helper)
+    document.addEventListener('DOMContentLoaded', function() {
+      loadNetworks();
+
+      // เมื่อเลือกจาก dropdown ให้เคลียร์ manual input
+      document.getElementById('ssid').addEventListener('change', function() {
+        if (this.value) {
+          document.getElementById('ssid_custom').value = '';
+        }
+      });
+
+      // เมื่อพิมพ์ manual input ให้เคลียร์ dropdown
+      document.getElementById('ssid_custom').addEventListener('input', function() {
+        if (this.value) {
+          document.getElementById('ssid').value = '';
+        }
+      });
+
+      // จัดการการส่งฟอร์ม (AJAX -> POST JSON)
+      document.getElementById('wifiForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const ssid = document.getElementById('ssid').value || document.getElementById('ssid_custom').value;
+        const password = document.getElementById('password').value;
+
+        if (!ssid || !password) {
+          alert('กรุณาเลือกเครือข่ายและใส่รหัสผ่าน');
+          return;
+        }
+
+        // แสดง loading
+        document.querySelector('.connect-button').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('result').style.display = 'none';
+
+        // Use apWifi.save (from ap_wifi.js). It posts JSON and returns parsed JSON
+        if (window.apWifi && typeof window.apWifi.save === 'function') {
+          window.apWifi.save(ssid, password)
+            .then(res => {
+              console.log('Save result', res);
+              showResult(true, res.message || 'เชื่อมต่อสำเร็จ, กำลังเปลี่ยนเป็น Normal Mode...');
+            })
+            .catch(err => {
+              console.error('Save error', err);
+              showResult(false, (err && err.message) || 'เชื่อมต่อไม่สำเร็จ');
+            })
+            .finally(() => {
+              document.getElementById('loading').style.display = 'none';
+              document.querySelector('.connect-button').style.display = 'block';
+            });
+        } else {
+          // fallback: submit form to /connect (legacy)
+          this.submit();
+        }
+      });
+    });
+
+    // โหลดรายการเครือข่าย (poll /scan until results show)
+    function loadNetworks() {
+      const maxAttempts = 6; // try for ~6 seconds
+      let attempt = 0;
+
+      function doScan() {
+        attempt++;
+        console.log('Loading networks, attempt:', attempt);
+        fetch('/scan')
+          .then(response => {
+            console.log('Fetch response:', response.status, response.statusText);
+            return response.json();
+          })
+          .then(networks => {
+            console.log('Networks received:', networks);
+            if (!networks || networks.length === 0) {
+              if (attempt < maxAttempts) {
+                // retry after 1s
+                console.log('No networks, retrying in 1s...');
+                setTimeout(doScan, 1000);
+                return;
+              }
+              // no results after retries — fallback
+              console.log('No networks after all attempts, using fallback');
+              loadFallbackNetworks();
+              return;
+            }
+
+            const networkList = document.getElementById('networkList');
+            const ssidSelect = document.getElementById('ssid');
+            
+            // เคลียร์ข้อมูลเก่า
+            networkList.innerHTML = '';
+            ssidSelect.innerHTML = '<option value="">-- เลือกเครือข่าย --</option>';
+
+            networks.forEach(network => {
+              // เพิ่มใน list
+              const networkDiv = document.createElement('div');
+              networkDiv.className = 'network';
+              networkDiv.onclick = () => selectNetwork(network.ssid);
+
+              const signalClass = network.rssi > -50 ? 'signal-strong' : 
+                                 network.rssi > -70 ? 'signal-medium' : 'signal-weak';
+              const signalIcon = network.rssi > -50 ? '📶📶📶' : 
+                                network.rssi > -70 ? '📶📶' : '📶';
+
+              networkDiv.innerHTML = `
+                <div class="network-name">${signalIcon} ${network.ssid}</div>
+                <div class="network-signal ${signalClass}">${network.rssi} dBm</div>
+              `;
+
+              networkList.appendChild(networkDiv);
+
+              // เพิ่มใน dropdown
+              const option = document.createElement('option');
+              option.value = network.ssid;
+              option.textContent = `${network.ssid} (${network.rssi} dBm)`;
+              ssidSelect.appendChild(option);
+            });
+          })
+          .catch(error => {
+            console.error('Error loading networks:', error);
+            if (attempt < maxAttempts) {
+              console.log('Error occurred, retrying in 1s...');
+              setTimeout(doScan, 1000);
+            } else {
+              console.log('Max attempts reached, using fallback networks');
+              loadFallbackNetworks();
+            }
+          });
+      }
+
+      doScan();
+    }
+    
+    // ข้อมูลเครือข่ายสำรอง (กรณี API ไม่ทำงาน)
+    function loadFallbackNetworks() {
+      const networks = [
+        { ssid: 'TENERGYINNOVATION', rssi: -45, security: 'WPA2' },
+        { ssid: 'HOME_WIFI', rssi: -62, security: 'WPA2' },
+        { ssid: 'Office_Network', rssi: -78, security: 'WPA2' }
+      ];
+      
+      const networkList = document.getElementById('networkList');
+      const ssidSelect = document.getElementById('ssid');
+      
+      networks.forEach(network => {
+        // เพิ่มใน list
+        const networkDiv = document.createElement('div');
+        networkDiv.className = 'network';
+        networkDiv.onclick = () => selectNetwork(network.ssid);
+        
+        const signalClass = network.rssi > -50 ? 'signal-strong' : 
+                           network.rssi > -70 ? 'signal-medium' : 'signal-weak';
+        const signalIcon = network.rssi > -50 ? '📶📶📶' : 
+                          network.rssi > -70 ? '📶📶' : '📶';
+        
+        networkDiv.innerHTML = `
+          <div class="network-name">${signalIcon} ${network.ssid}</div>
+          <div class="network-signal ${signalClass}">${network.rssi} dBm</div>
+        `;
+        
+        networkList.appendChild(networkDiv);
+        
+        // เพิ่มใน dropdown
+        const option = document.createElement('option');
+        option.value = network.ssid;
+        option.textContent = `${network.ssid} (${network.rssi} dBm)`;
+        ssidSelect.appendChild(option);
+      });
+    }
+    
+    function selectNetwork(ssid) {
+      document.getElementById('ssid').value = ssid;
+      document.getElementById('ssid_custom').value = '';
+      
+      // เน้นเครือข่ายที่เลือก
+      document.querySelectorAll('.network').forEach(net => {
+        net.style.background = 'white';
+      });
+      
+      event.currentTarget.style.background = '#e8f4f8';
+    }
+    
+    // เริ่มโหลดเครือข่าย WiFi เมื่อหน้าเว็บโหลดเสร็จ
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM loaded, starting network scan...');
+      loadNetworks();
+    });
+
+    function showResult(ok, message) {
+      const r = document.getElementById('result');
+      r.style.display = 'block';
+      r.style.background = ok ? '#e8f6ec' : '#fff0f0';
+      r.style.color = ok ? '#0a6b2f' : '#9a1f1f';
+      r.textContent = message;
+    }
+  </script>
+</body>
+</html>

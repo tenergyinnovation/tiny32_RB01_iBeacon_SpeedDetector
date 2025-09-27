@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>WiFi Configuration - Tenergy32Hub</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c47 50%, #5e8a5a 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 420px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/greenergy_logo.png') center/contain no-repeat;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .logo img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .header h1 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 13px;
+            font-weight: 300;
+        }
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 3;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .section {
+            padding: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #27ae60;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+        .btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.3);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(149, 165, 166, 0.4);
+        }
+        .networks-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e6ed;
+        }
+        .network-item {
+            padding: 15px;
+            border-bottom: 1px solid #e0e6ed;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .network-item:hover {
+            background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+            transform: translateX(5px);
+        }
+        .network-item:last-child {
+            border-bottom: none;
+        }
+        .network-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .network-strength {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+            border-top-color: #27ae60;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .status-message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .status-info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        .status-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+        .status-error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            color: #7f8c8d;
+            font-size: 12px;
+            border-top: 1px solid #bdc3c7;
+        }
+        .footer .brand {
+            font-weight: 600;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to main menu">←</a>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="/greenergy_logo.png" alt="Tenergy Logo" onerror="this.style.display='none'">
+                </div>
+                <h1>WiFi Configuration</h1>
+                <p>Connect to your network</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="form-group">
+                <button id="scanBtn" class="btn" onclick="scanNetworks()">
+                    <span id="scanText">🔍 Scan Networks</span>
+                </button>
+            </div>
+
+            <div id="status" class="status-message status-info" style="display: none;">
+                Ready to scan for networks
+            </div>
+
+            <div id="networksList" class="networks-list" style="display: none;"></div>
+
+            <div class="form-group">
+                <label for="ssid">Network Name (SSID):</label>
+                <input type="text" id="ssid" class="form-control" placeholder="Enter network name">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" class="form-control" placeholder="Enter network password">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="connectBtn" class="btn" onclick="connectWiFi()" style="flex: 1;">
+                    🚀 Connect
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='/'" style="flex: 0 0 auto;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="brand">Tenergy Innovation</div>
+            <div>© 2025 | WiFi Configuration Portal</div>
+        </div>
+    </div>
+
+    <script src="/ap_wifi.js"></script>
+    <script>
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        function scanNetworks() {
+            const scanBtn = document.getElementById('scanBtn');
+            const scanText = document.getElementById('scanText');
+            
+            scanBtn.disabled = true;
+            scanText.innerHTML = '<span class="loading"></span>Scanning...';
+            showStatus('Scanning for WiFi networks...', 'info');
+
+            fetch('/api/scan')
+                .then(response => response.json())
+                .then(data => {
+                    displayNetworks(data.networks || []);
+                    showStatus(`Found ${data.networks?.length || 0} networks`, 'success');
+                })
+                .catch(err => {
+                    console.error('Scan failed:', err);
+                    showStatus('Scan failed. Please try again.', 'error');
+                })
+                .finally(() => {
+                    scanBtn.disabled = false;
+                    scanText.textContent = '🔍 Scan Networks';
+                });
+        }
+
+        function displayNetworks(networks) {
+            const listEl = document.getElementById('networksList');
+            
+            if (networks.length === 0) {
+                listEl.style.display = 'none';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            networks.forEach(network => {
+                const item = document.createElement('div');
+                item.className = 'network-item';
+                item.onclick = () => selectNetwork(network.ssid);
+                
+                item.innerHTML = `
+                    <span class="network-name">${network.ssid}</span>
+                    <span class="network-strength">${network.rssi}dBm ${network.encryption || ''}</span>
+                `;
+                
+                listEl.appendChild(item);
+            });
+            
+            listEl.style.display = 'block';
+        }
+
+        function selectNetwork(ssid) {
+            document.getElementById('ssid').value = ssid;
+            showStatus(`Selected: ${ssid}`, 'info');
+        }
+
+        function connectWiFi() {
+            const ssid = document.getElementById('ssid').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!ssid) {
+                showStatus('Please enter a network name', 'error');
+                return;
+            }
+
+            const connectBtn = document.getElementById('connectBtn');
+            connectBtn.disabled = true;
+            connectBtn.textContent = 'Connecting...';
+            showStatus(`Connecting to ${ssid}...`, 'info');
+
+            fetch('/api/connect', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ssid, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus('Connected successfully! Device will restart.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 3000);
+                } else {
+                    showStatus(data.message || 'Connection failed', 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Connect failed:', err);
+                showStatus('Connection failed. Please check credentials.', 'error');
+            })
+            .finally(() => {
+                connectBtn.disabled = false;
+                connectBtn.textContent = '🚀 Connect';
+            });
+        }
+    </script>
+</body>
+</html>

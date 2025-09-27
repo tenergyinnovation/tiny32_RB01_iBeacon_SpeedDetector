@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Tenergy32Hub LoRa Gateway - Pressure Sensor Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Header Section -->
+  <div class="header">
+        <div class="logo">
+      <img src="/greenergy_logo.png" alt="Greenergy Logo" class="logo-img">
+    </div>
+    <h1>🌐 LoRa Gateway Dashboard</h1>
+    <div class="gateway-info">
+      <span id="gateway-id">Gateway ID: Loading...</span> | 
+      <span id="gateway-version">Version: 1.1.0</span>
+    </div>
+  </div>
+
+    <!-- Add Node Modal -->
+  <div id="addNodeModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>➕ เพิ่ม Node Sensor ใหม่</h3>
+        <span class="close" onclick="hideAddNodeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Node ID:</label>
+          <input type="text" id="newNodeId" placeholder="เช่น: PS001, TEMP001" required>
+        </div>
+        <div class="form-group">
+          <label>ชื่อ Node:</label>
+          <input type="text" id="newNodeName" placeholder="เช่น: Pressure Sensor 1">
+        </div>
+        <div class="form-group">
+          <label>ค่าเกินกำหนดความดัน (bar):</label>
+          <input type="number" id="newNodePressureLimit" value="10.0" step="0.1" min="0">
+        </div>
+        <div class="form-group">
+          <label>ค่าเกินกำหนดอุณหภูมิ (°C):</label>
+          <input type="number" id="newNodeTempLimit" value="80.0" step="0.1" min="0">
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ:</label>
+          <textarea id="newNodeNote" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideAddNodeModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" onclick="addNewNode()">เพิ่ม Node</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div id="password-modal" class="modal">
+    <div class="modal-content">
+      <h2>🔐 เข้าสู่ระบบ - Access Control</h2>
+      <p>กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+      <input type="password" id="password-input" placeholder="รหัสผ่าน / Password">
+      <button onclick="checkPassword()">🔓 เข้าสู่ระบบ</button>
+      <div id="password-error" class="error-message"></div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Tabs -->
+  <div class="tab-container">
+    <div class="tab active" onclick="showTab('status')">📊 System Status</div>
+    <div class="tab" onclick="showTab('adxl')">🧭 ADXL345</div>
+    <div class="tab" onclick="showTab('gps')">� GPS</div>
+    <div class="tab" onclick="showTab('mqtt')">☁️ MQTT Setting</div>
+    <div class="tab" onclick="showTab('nfc')">🔐 NFC Setting</div>
+    <div class="tab" onclick="showTab('telegram')">📱 Telegram</div>
+    <div class="tab" onclick="showTab('log')">📝 Log</div>
+    <div class="tab" onclick="showTab('ota')">🔄 OTA</div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content-container">
+    
+    <!-- Status Tab -->
+    <div id="status-content" class="tab-content active">
+      <h2>📊 สถานะระบบ Gateway</h2>
+      
+      <!-- System Status Cards -->
+      <div class="status-grid">
+        <div class="status-card wifi">
+          <h3>📡 WiFi Status</h3>
+          <div class="status-item">
+            <span class="label">SSID:</span>
+            <span id="wifi-ssid">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">IP Address:</span>
+            <span id="wifi-ip">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">RSSI:</span>
+            <span id="wifi-rssi">-</span>
+          </div>
+          <div class="status-indicator" id="wifi-indicator">🔴 Disconnected</div>
+        </div>
+
+        <div class="status-card mqtt">
+          <h3>☁️ MQTT Status</h3>
+          <div class="status-item">
+            <span class="label">Server:</span>
+            <span id="mqtt-server">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Port:</span>
+            <span id="mqtt-port">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Topic:</span>
+            <span id="mqtt-topic">-</span>
+          </div>
+          <div class="status-indicator" id="mqtt-indicator">🔴 Disconnected</div>
+        </div>
+
+        <div class="status-card relay">
+          <h3>🔌 Relay Status</h3>
+          <div class="status-item">
+            <span class="label">Current State:</span>
+            <span class="status-indicator" id="relay-status">🔴 OFF</span>
+          </div>
+          <div class="control-buttons">
+            <button onclick="toggleRelay()" class="btn btn-control">Toggle Relay</button>
+          </div>
+        </div>
+
+        <div class="status-card nodes">
+          <h3>📊 Node Sensors</h3>
+          <div class="status-item">
+            <span class="label">Active Nodes:</span>
+            <span id="active-nodes">0</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Total Messages:</span>
+            <span id="total-messages">0</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Last Update:</span>
+            <span id="last-update">-</span>
+          </div>
+        </div>
+
+        <div class="status-card system">
+          <h3>⚙️ System Info</h3>
+          <div class="status-item">
+            <span class="label">Gateway ID:</span>
+            <span id="system-gateway-id">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Firmware:</span>
+            <span id="system-firmware">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Uptime:</span>
+            <span id="system-uptime">-</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Free Memory:</span>
+            <span id="system-memory">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="control-section">
+        <h3>🎛️ การควบคุม - Controls</h3>
+        <div class="control-buttons">
+          <button class="control-btn" onclick="testBuzzer()">🔊 ทดสอบ Buzzer</button>
+          <button class="control-btn" onclick="toggleRelay()">⚡ เปิด/ปิด Relay</button>
+          <button class="control-btn" onclick="refreshData()">🔄 รีเฟรชข้อมูล</button>
+          <button class="control-btn" onclick="clearWiFiCredentials()">🗑️ ลบข้อมูล WiFi</button>
+          <!-- New: Restart System button -->
+          <button class="control-btn reset-btn" onclick="restartSystem()">🔁 restart system</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Node Data Tab -->
+    <div id="nodes-content" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>📡 ข้อมูล LoRa Node Sensors</h2>
+        <button class="btn btn-primary" onclick="showAddNodeModal()" style="margin: 0;">
+          ➕ เพิ่ม Node
+        </button>
+      </div>
+      
+      <div class="node-selector">
+        <label for="node-select">เลือก Node Sensor:</label>
+        <select id="node-select" onchange="updateNodeDisplay()">
+          <option value="">-- เลือก Node --</option>
+        </select>
+      </div>
+
+      <div id="node-data-display">
+        <!-- Node data will be displayed here -->
+      </div>
+    </div>
+
+    <!-- ADXL Tab -->
+    <div id="adxl-content" class="tab-content">
+      <h2>🧭 ADXL345 Accelerometer</h2>
+      <div class="adxl-grid">
+        <div class="adxl-card">
+          <h3>Live Values</h3>
+          <div class="status-item"><span class="label">X:</span> <span id="adxl-x">-</span></div>
+          <div class="status-item"><span class="label">Y:</span> <span id="adxl-y">-</span></div>
+          <div class="status-item"><span class="label">Z:</span> <span id="adxl-z">-</span></div>
+          <div class="status-item"><span class="label">Magnitude (g):</span> <span id="adxl-mag">-</span></div>
+        </div>
+
+        <div class="adxl-card">
+          <h3>Threshold</h3>
+          <div class="form-group">
+            <label for="adxl-threshold">Threshold (g):</label>
+            <input type="number" id="adxl-threshold" step="0.1" value="2.0">
+          </div>
+          <div style="margin-top:12px; text-align:right;">
+            <button class="save-btn" onclick="saveAdxlThreshold()">💾 Save Threshold</button>
+          </div>
+        </div>
+
+        <div class="adxl-card" style="grid-column: 1 / -1;">
+          <h3>1-hour History (Magnitude)</h3>
+          <canvas id="adxlChart" width="800" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- GPS Tab -->
+    <div id="gps-content" class="tab-content">
+      <h2>📍 GPS</h2>
+      <div class="gps-grid">
+        <div class="gps-card">
+          <div class="status-item"><span class="label">Latitude:</span> <span id="gps-lat">-</span></div>
+          <div class="status-item"><span class="label">Longitude:</span> <span id="gps-lon">-</span></div>
+          <div class="status-item"><span class="label">Speed (km/h):</span> <span id="gps-speed">-</span></div>
+          <div class="status-item"><span class="label">Satellites:</span> <span id="gps-sats">-</span></div>
+          <div class="status-item"><span class="label">Time:</span> <span id="gps-time">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MQTT Settings Tab (duplicate of settings section but specialized) -->
+    <div id="mqtt-content" class="tab-content">
+      <h2>☁️ MQTT Settings</h2>
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label for="mqtt-server-input">MQTT Server:</label>
+          <input type="text" id="mqtt-server-input" placeholder="mqtt.example.com">
+        </div>
+        <div class="setting-item">
+          <label for="mqtt-port-input">Port:</label>
+          <input type="number" id="mqtt-port-input" placeholder="1883" value="1883">
+        </div>
+        <div class="setting-item">
+          <label for="mqtt-user-input">Username:</label>
+          <input type="text" id="mqtt-user-input" placeholder="(optional)">
+        </div>
+        <div class="setting-item">
+          <label for="mqtt-pass-input">Password:</label>
+          <input type="password" id="mqtt-pass-input" placeholder="(optional)">
+        </div>
+        <div class="setting-item">
+          <label for="mqtt-topic-input">Topic:</label>
+          <input type="text" id="mqtt-topic-input" placeholder="sensors/data" value="sensors/data">
+        </div>
+        <div class="setting-item">
+          <label for="mqtt-interval-input">Send Interval (s):</label>
+          <input type="number" id="mqtt-interval-input" value="5" min="1">
+        </div>
+      </div>
+      <div style="margin-top:12px; text-align:right;">
+        <button class="save-btn" onclick="saveMqttSettings()">💾 Save MQTT Settings</button>
+      </div>
+    </div>
+
+    <!-- NFC Tab -->
+    <div id="nfc-content" class="tab-content">
+      <h2>🔐 NFC / Access Control</h2>
+      <div class="nfc-grid">
+        <div class="nfc-card">
+          <h3>Last Read</h3>
+          <div class="status-item"><span class="label">ID:</span> <span id="nfc-last-id">-</span></div>
+          <div class="status-item"><span class="label">Timestamp:</span> <span id="nfc-last-time">-</span></div>
+        </div>
+        <div class="nfc-card">
+          <h3>Allowed IDs</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="nfc-new-id" placeholder="e.g. 001">
+            <button class="save-btn" onclick="addNfcId()">➕ Add</button>
+          </div>
+          <ul id="nfc-allowed-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph Tab -->
+    <div id="graph-content" class="tab-content">
+      <h2>📈 กราฟข้อมูล 1 ชั่วโมงล่าสุด</h2>
+      
+      <div class="graph-controls">
+        <label for="graph-node-select">เลือก Node:</label>
+        <select id="graph-node-select" onchange="updateGraph()">
+          <option value="">-- เลือก Node --</option>
+        </select>
+        
+        <label for="graph-type">ประเภทข้อมูล:</label>
+        <select id="graph-type" onchange="updateGraph()">
+          <option value="pressure">📊 Pressure (bar)</option>
+          <option value="temperature">🌡️ Temperature (°C)</option>
+        </select>
+      </div>
+
+      <div class="graph-container">
+        <canvas id="dataChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settings-content" class="tab-content">
+      <h3>🧪 Simulation</h3>
+      <div class="form-group">
+        <label>Simulation Mode:</label>
+        <label class="switch">
+          <input type="checkbox" id="sim-toggle" onchange="toggleSimulation()">
+          <span class="slider round"></span>
+        </label>
+        <span id="sim-status" style="margin-left:12px">Loading...</span>
+      </div>
+      <div class="form-group">
+        <button class="btn btn-primary" onclick="publishSimulationNow()">📤 Publish Simulation Now</button>
+      </div>
+
+      <h2>⚙️ การตั้งค่าระบบ</h2>
+      
+      <!-- MQTT Settings -->
+      <div class="settings-section">
+        <h3>☁️ การตั้งค่า MQTT</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="mqtt-server-input">MQTT Server:</label>
+            <input type="text" id="mqtt-server-input" placeholder="mqtt.thingspeak.com">
+          </div>
+          <div class="setting-item">
+            <label for="mqtt-port-input">Port:</label>
+            <input type="number" id="mqtt-port-input" placeholder="1883" value="1883">
+          </div>
+          <div class="setting-item">
+            <label for="mqtt-user-input">Username:</label>
+            <input type="text" id="mqtt-user-input" placeholder="(ไม่จำเป็น)">
+          </div>
+          <div class="setting-item">
+            <label for="mqtt-pass-input">Password:</label>
+            <input type="password" id="mqtt-pass-input" placeholder="(ไม่จำเป็น)">
+          </div>
+          <div class="setting-item">
+            <label for="mqtt-topic-input">Topic:</label>
+            <input type="text" id="mqtt-topic-input" placeholder="sensors/data" value="sensors/data">
+          </div>
+        </div>
+      </div>
+
+      <!-- Over Limit Settings -->
+      <div class="settings-section">
+        <h3>⚠️ การตั้งค่า Over Limit</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>
+              <input type="radio" name="limit-source" value="gateway" checked> 
+              ใช้ค่า Limit จาก Gateway
+            </label>
+          </div>
+          <div class="setting-item">
+            <label>
+              <input type="radio" name="limit-source" value="node"> 
+              ใช้ค่า Limit จาก Node Sensor
+            </label>
+          </div>
+          <div class="setting-item">
+            <label for="pressure-limit-input">Pressure Limit (bar):</label>
+            <input type="number" id="pressure-limit-input" placeholder="90" value="90" step="0.1">
+          </div>
+          <div class="setting-item">
+            <label for="temperature-limit-input">Temperature Limit (°C):</label>
+            <input type="number" id="temperature-limit-input" placeholder="100" value="100" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Settings -->
+      <div class="settings-section">
+        <h3>🎛️ การตั้งค่าการควบคุม</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="web-password-input">รหัสผ่าน Web:</label>
+            <input type="password" id="web-password-input" placeholder="ใส่รหัสผ่านใหม่">
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-buttons">
+        <button class="save-btn" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+        <button class="reset-btn" onclick="resetSettings()">🔄 รีเซ็ตค่าเริ่มต้น</button>
+      </div>
+    </div>
+
+    <!-- Telegram Tab -->
+    <div id="telegram-content" class="tab-content">
+      <h2>📱 การตั้งค่า Telegram Bot</h2>
+      
+      <div class="settings-section">
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="bot-token-input">Bot Token:</label>
+            <input type="text" id="bot-token-input" placeholder="ใส่ Bot Token จาก @BotFather">
+          </div>
+          <div class="setting-item">
+            <label for="chat-id-input">Chat ID:</label>
+            <input type="text" id="chat-id-input" placeholder="ใส่ Chat ID">
+          </div>
+          <div class="setting-item">
+            <label>
+              <input type="checkbox" id="telegram-enabled" checked>
+              เปิดการแจ้งเตือนผ่าน Telegram
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="telegram-controls">
+        <button class="control-btn" onclick="testTelegramBot()">📲 ทดสอบ Telegram Bot</button>
+        <button class="save-btn" onclick="saveTelegramSettings()">💾 บันทึกการตั้งค่า</button>
+      </div>
+
+      <div class="telegram-info">
+        <h3>📖 วิธีการตั้งค่า Telegram Bot</h3>
+        <ol>
+          <li>ค้นหา @BotFather ใน Telegram</li>
+          <li>พิมพ์ /newbot และตั้งชื่อ Bot</li>
+          <li>คัดลอก Bot Token มาใส่ในช่องด้านบน</li>
+          <li>ส่งข้อความไปหา Bot ของคุณ</li>
+          <li>เปิด https://api.telegram.org/bot[BOT_TOKEN]/getUpdates</li>
+          <li>คัดลอก Chat ID มาใส่ในช่องด้านบน</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Log Tab -->
+    <div id="log-content" class="tab-content">
+      <h2>📝 Log การทำงานของระบบ</h2>
+      
+      <div class="log-controls">
+        <label for="log-filter">กรองตาม:</label>
+        <select id="log-filter" onchange="filterLogs()">
+          <option value="all">ทั้งหมด</option>
+          <option value="error">Error เท่านั้น</option>
+          <option value="wifi">WiFi เท่านั้น</option>
+          <option value="mqtt">MQTT เท่านั้น</option>
+          <option value="lora">LoRa เท่านั้น</option>
+        </select>
+        
+        <button class="control-btn" onclick="refreshLogs()">🔄 รีเฟรช Log</button>
+        <button class="control-btn" onclick="clearLogs()">🗑️ ล้าง Log</button>
+        <button class="control-btn" onclick="downloadLogs()">💾 ดาวน์โหลด Log</button>
+      </div>
+
+      <div class="log-container">
+        <div id="log-display">
+          <!-- Log entries will be displayed here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- OTA Tab -->
+    <div id="ota-content" class="tab-content">
+      <h2>🔄 อัปเดท Firmware ผ่าน OTA</h2>
+      
+      <div class="ota-section">
+        <div class="ota-info">
+          <h3>📋 ข้อมูล Firmware ปัจจุบัน</h3>
+          <div class="info-item">
+            <span class="label">เวอร์ชั่น:</span>
+            <span id="current-version">1.1.0</span>
+          </div>
+          <div class="info-item">
+            <span class="label">วันที่สร้าง:</span>
+            <span id="build-date">-</span>
+          </div>
+        </div>
+
+        <div class="ota-upload">
+          <h3>📤 อัปโหลด Firmware ใหม่</h3>
+          <input type="file" id="firmware-file" accept=".bin" onchange="validateFirmware()">
+          <div class="file-info" id="file-info"></div>
+          <button class="upload-btn" id="upload-btn" onclick="uploadFirmware()" disabled>
+            🚀 อัปโหลดและอัปเดท
+          </button>
+        </div>
+
+        <div class="ota-progress" id="ota-progress" style="display: none;">
+          <h3>⏳ กำลังอัปเดท...</h3>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-text" id="progress-text">0%</div>
+        </div>
+
+        <div class="ota-warning">
+          <h3>⚠️ คำเตือน</h3>
+          <ul>
+            <li>อย่าปิดเครื่องหรือตัดการเชื่อมต่อระหว่างการอัปเดท</li>
+            <li>ตรวจสอบไฟล์ .bin ให้ถูกต้องก่อนอัปโหลด</li>
+            <li>การอัปเดทใช้เวลาประมาณ 2-5 นาที</li>
+            <li>ระบบจะรีสตาร์ทอัตโนมัติเมื่ออัปเดทเสร็จ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>© 2025 Tenergy Innovation Co., Ltd. | 
+       <a href="http://www.tenergyinnovation.co.th" target="_blank">www.tenergyinnovation.co.th</a> | 
+       TEL: +66 89-140-7205
+    </p>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

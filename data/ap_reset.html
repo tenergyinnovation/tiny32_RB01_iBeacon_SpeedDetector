@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Reset Settings - Tenergy32Hub</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c47 50%, #5e8a5a 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 420px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/greenergy_logo.png') center/contain no-repeat;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .logo img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .header h1 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 13px;
+            font-weight: 300;
+        }
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            z-index: 3;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .section {
+            padding: 25px;
+        }
+        .warning-card {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #f39c12;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .warning-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .warning-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #d68910;
+            margin-bottom: 10px;
+        }
+        .warning-text {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .reset-option {
+            background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e6ed;
+            transition: all 0.3s ease;
+        }
+        .reset-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.1);
+        }
+        .option-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .option-description {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+            width: 100%;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+        .btn-warning:hover {
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.3);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(149, 165, 166, 0.4);
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+            border-top-color: #27ae60;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .status-message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .status-info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        .status-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+        .status-error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            color: #7f8c8d;
+            font-size: 12px;
+            border-top: 1px solid #bdc3c7;
+        }
+        .footer .brand {
+            font-weight: 600;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        .reset-option {
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+        .reset-option:nth-child(1) { animation-delay: 0.1s; }
+        .reset-option:nth-child(2) { animation-delay: 0.2s; }
+        .reset-option:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to main menu">←</a>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="/greenergy_logo.png" alt="Tenergy Logo" onerror="this.style.display='none'">
+                </div>
+                <h1>Reset Settings</h1>
+                <p>Restart and reset options</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="warning-card">
+                <div class="warning-icon">⚠️</div>
+                <div class="warning-title">Important Notice</div>
+                <div class="warning-text">
+                    These actions will affect device operation. Please confirm your choice before proceeding.
+                </div>
+            </div>
+
+            <div id="status" class="status-message" style="display: none;"></div>
+
+            <div class="reset-option">
+                <div class="option-title">
+                    🔄 Soft Restart
+                </div>
+                <div class="option-description">
+                    Restart the device without losing any settings. All configurations will be preserved.
+                </div>
+                <button class="btn" onclick="performRestart('soft')">
+                    Restart Device
+                </button>
+            </div>
+
+            <div class="reset-option">
+                <div class="option-title">
+                    📡 Clear WiFi Settings
+                </div>
+                <div class="option-description">
+                    Remove saved WiFi credentials and return to Access Point mode. Other settings remain intact.
+                </div>
+                <button class="btn btn-warning" onclick="performReset('wifi')">
+                    Clear WiFi & Restart
+                </button>
+            </div>
+
+            <div class="reset-option">
+                <div class="option-title">
+                    🏭 Factory Reset
+                </div>
+                <div class="option-description">
+                    Reset all settings to factory defaults. This will erase all configurations and stored data.
+                </div>
+                <button class="btn btn-danger" onclick="performReset('factory')">
+                    Factory Reset
+                </button>
+            </div>
+
+            <div style="margin-top: 25px;">
+                <a href="/" class="btn btn-secondary">
+                    ← Cancel & Return
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="brand">Tenergy Innovation</div>
+            <div>© 2025 | Reset Configuration Portal</div>
+        </div>
+    </div>
+
+    <script>
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        function performRestart(type) {
+            const confirmMsg = type === 'soft' 
+                ? 'Restart the device now?' 
+                : 'This will restart the device. Continue?';
+                
+            if (!confirm(confirmMsg)) return;
+
+            showStatus('Restarting device...', 'info');
+            
+            // Disable all buttons
+            document.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            fetch('/api/restart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: type })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus('Device restarting... Please wait.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 5000);
+                } else {
+                    showStatus(data.message || 'Restart failed', 'error');
+                    // Re-enable buttons
+                    document.querySelectorAll('button').forEach(btn => btn.disabled = false);
+                }
+            })
+            .catch(err => {
+                console.error('Restart failed:', err);
+                showStatus('Restart command sent. Device should restart shortly.', 'info');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000);
+            });
+        }
+
+        function performReset(type) {
+            let confirmMsg, warningMsg;
+            
+            if (type === 'wifi') {
+                confirmMsg = 'Clear all WiFi settings and restart?';
+                warningMsg = 'This will remove saved WiFi credentials.';
+            } else if (type === 'factory') {
+                confirmMsg = 'Perform factory reset? This cannot be undone!';
+                warningMsg = 'ALL settings and data will be erased.';
+            }
+
+            if (!confirm(warningMsg + '\n\n' + confirmMsg)) return;
+
+            showStatus(`Performing ${type} reset...`, 'info');
+            
+            // Disable all buttons
+            document.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            fetch('/api/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: type })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus(`${type === 'wifi' ? 'WiFi' : 'Factory'} reset completed. Device restarting...`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 5000);
+                } else {
+                    showStatus(data.message || 'Reset failed', 'error');
+                    // Re-enable buttons
+                    document.querySelectorAll('button').forEach(btn => btn.disabled = false);
+                }
+            })
+            .catch(err => {
+                console.error('Reset failed:', err);
+                showStatus('Reset command sent. Device should restart shortly.', 'info');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000);
+            });
+        }
+    </script>
+</body>
+</html>
